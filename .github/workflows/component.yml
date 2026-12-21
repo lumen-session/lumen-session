@@ -1,0 +1,41 @@
+# The CI of every repository of Lumen: build it with what it needs (the rest
+# from their main branches) and run its tests.
+name: component
+on:
+  workflow_call:
+    inputs:
+      component:
+        required: true
+        type: string
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: lumen-session/lumen-session
+      - uses: actions/checkout@v5
+        with:
+          path: components/${{ inputs.component }}
+          fetch-depth: 0
+      - name: Dependencies
+        run: |
+          tools/install-deps -y build desktop tests
+          sudo apt-get install -y --no-install-recommends locales gir1.2-vte-2.91 gir1.2-gtksource-4 \
+            x11-utils xclip desktop-file-utils mpv playerctl
+          sudo locale-gen es_ES.UTF-8
+      - name: Build
+        run: |
+          ./fetch.sh ${{ inputs.component }}
+          ./build.sh "$HOME/prefix" ${{ inputs.component }}
+      - name: Tests
+        run: ./test.sh "$HOME/prefix" ${{ inputs.component }}
+      - name: Ruff
+        run: |
+          dir=$RUNNER_TEMP/py; mkdir -p "$dir"
+          for f in components/${{ inputs.component }}/src/*.py.in; do
+            [ -e "$f" ] || continue
+            sed -E "s/@([A-Za-z_]+)@/'\1'/g" "$f" > "$dir/$(basename "$f" .in | tr - _)"
+          done
+          pipx run ruff==0.8.6 check --select E9,F,B904 --output-format github "$dir"

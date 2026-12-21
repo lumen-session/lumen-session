@@ -6,7 +6,7 @@ pkgver=3.7.r0
 pkgrel=1
 pkgdesc='A light, fast window manager with a floating shelf and colour themes (a fork of Openbox)'
 arch=(x86_64 aarch64)
-url='https://github.com/madkoding/lumen-wm'
+url='https://github.com/lumen-session'
 license=(GPL-2.0-or-later)
 depends=(startup-notification glib2 libxml2 pango cairo libx11 libxext libxrandr libxinerama libxcursor libxau libxkbcommon imlib2
          librsvg libsm libice libxtst
@@ -30,8 +30,11 @@ optdepends=('picom: the compositor, when lumen-compositor is not built'
             'xclip: lumen-shot copies to the clipboard')
 provides=(lumen-wm openbox)
 conflicts=(lumen-wm openbox)
-source=('lumen-wm::git+https://github.com/madkoding/lumen-wm.git')
-sha256sums=('SKIP')
+_components=(lumen-common lumen-themes lumen-wm lumen-compositor lumen-smoothmouse lumen-settings lumen-settingsd lumen-power lumen-notify lumen-start lumen-wallpaper lumen-setup lumen-files lumen-terminal lumen-edit lumen-notes lumen-shot lumen-tasks)
+source=('lumen-session::git+https://github.com/lumen-session/lumen-session.git')
+for _c in "${_components[@]}"; do source+=("$_c::git+https://github.com/lumen-session/$_c.git"); done
+sha256sums=()
+for _s in "${source[@]}"; do sha256sums+=(SKIP); done
 
 pkgver() {
   cd lumen-wm
@@ -39,15 +42,22 @@ pkgver() {
     "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
+_env() {
+  export LUMEN_SRC=$srcdir LUMEN_BUILD=$srcdir/build
+  export MESON_ARGS='--sysconfdir=/etc --libexecdir=lib --buildtype=plain --wrap-mode=nodownload'
+}
+
 build() {
-  arch-meson lumen-wm build -Dwayland=disabled -Dxwayland=disabled
-  meson compile -C build
+  _env
+  # build.sh installs as it goes: into a scratch root here, the package's below
+  DESTDIR=$srcdir/scratch lumen-session/build.sh /usr
 }
 
 check() {
-  meson test -C build --print-errorlogs
+  meson test -C build/lumen-wm --print-errorlogs
 }
 
 package() {
-  meson install -C build --destdir "$pkgdir"
+  _env
+  DESTDIR=$pkgdir lumen-session/build.sh /usr
 }

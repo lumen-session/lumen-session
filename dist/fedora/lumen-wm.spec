@@ -1,5 +1,5 @@
 # Lumen for Fedora (and RHEL, Rocky, Alma…), from a tarball of the source:
-#   git archive --prefix=lumen-wm-3.7/ -o ~/rpmbuild/SOURCES/lumen-wm-3.7.tar.gz HEAD
+#   ./fetch.sh && dist/fedora/tarball.sh ~/rpmbuild/SOURCES
 #   sudo dnf builddep dist/fedora/lumen-wm.spec
 #   rpmbuild -bb dist/fedora/lumen-wm.spec
 # The Wayland backend is built with --with wayland, where the release has wlroots 0.17 (wlroots0.17-devel: Fedora 44
@@ -10,7 +10,7 @@ Version:        3.7
 Release:        1%{?dist}
 Summary:        A light, fast window manager with a floating shelf and colour themes
 License:        GPL-2.0-or-later
-URL:            https://github.com/madkoding/lumen-wm
+URL:            https://github.com/lumen-session
 Source0:        %{name}-%{version}.tar.gz
 
 BuildRequires:  gcc meson ninja-build pkgconf-pkg-config gettext cmake uthash-devel libev-devel
@@ -45,17 +45,14 @@ notifications, a start menu, one settings window, a file manager, a terminal and
 %autosetup
 
 %build
-%meson -Dwayland=%{?with_wayland:enabled}%{!?with_wayland:disabled} \
-       -Dxwayland=%{?with_wayland:enabled}%{!?with_wayland:disabled}
-%meson_build
-
-%check
-%meson_test
+# the repositories are built and installed one by one, in %install
 
 %install
-%meson_install
-%find_lang %{name}
-
+DESTDIR=%{buildroot} LUMEN_BUILD=$PWD/build \
+MESON_ARGS="--sysconfdir=%{_sysconfdir} --libdir=%{_libdir} --libexecdir=%{_libexecdir} --mandir=%{_mandir} \
+  --buildtype=plain --wrap-mode=nodownload" ./build.sh %{_prefix}
+%find_lang %{name} --all-name
+meson test -C build/lumen-wm --print-errorlogs
 %files -f %{name}.lang
 %license COPYING
 %{_bindir}/*

@@ -11,8 +11,8 @@ else
     fi
 fi
 
-# get the version from meson.build
-VERSION=$(sed -n "s/^  version: '\(.*\)',$/\1/p" meson.build)
+# get the version from components/lumen-wm/meson.build
+VERSION=$(sed -n "s/^  version: '\(.*\)',$/\1/p" components/lumen-wm/meson.build)
 
 echo
 echo "Building deb for lumen-wm-$VERSION-0$APPEND"

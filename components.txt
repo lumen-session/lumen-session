@@ -1,0 +1,19 @@
+# repository: what of Lumen it needs at run time and in its tests
+lumen-common: 
+lumen-themes: 
+lumen-wm: lumen-themes lumen-compositor
+lumen-compositor: lumen-wm lumen-themes
+lumen-smoothmouse: 
+lumen-settings: lumen-common lumen-wm lumen-themes lumen-notify lumen-setup
+lumen-settingsd: lumen-common
+lumen-power: lumen-common
+lumen-notify: lumen-common lumen-wm lumen-themes
+lumen-start: lumen-common lumen-wm lumen-themes
+lumen-wallpaper: 
+lumen-setup: lumen-common lumen-wm lumen-themes
+lumen-files: lumen-common lumen-wm lumen-themes lumen-setup
+lumen-terminal: lumen-common
+lumen-edit: lumen-common
+lumen-notes: lumen-common
+lumen-shot: lumen-common
+lumen-tasks: lumen-common

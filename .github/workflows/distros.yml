@@ -1,0 +1,78 @@
+# Lumen beyond Debian: in a Fedora, an Arch and an openSUSE container, installs what
+# tools/install-deps names for each, builds all of Lumen, runs the unit tests, the
+# first setup's and the contract tests on X11, and builds the package of dist/.
+name: distros
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  distro:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: fedora
+            image: fedora:latest
+            git: dnf -y install git-core
+          - distro: arch
+            image: archlinux:latest
+            git: pacman -Syu --noconfirm git
+          - distro: opensuse
+            image: opensuse/tumbleweed:latest
+            git: zypper -n install git-core tar gzip
+    container: ${{ matrix.image }}
+    steps:
+      - name: Git
+        run: ${{ matrix.git }}
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Dependencies (tools/install-deps)
+        run: |
+          git config --global --add safe.directory '*'
+          tools/install-deps -y build tests
+      - name: Build, unit tests and install
+        run: |
+          ./fetch.sh
+          MESON_ARGS=--sysconfdir=/etc ./build.sh /usr
+          meson test -C build/lumen-wm --print-errorlogs
+          test -x /usr/bin/lumen-compositor
+      - name: First setup (lumen-setup)
+        run: components/lumen-setup/tests/run.sh /usr
+        env:
+          RCDIR: /etc/xdg/openbox
+      - name: Contract tests on X11
+        timeout-minutes: 10
+        run: CONTRACT=$PWD/build/lumen-wm/contract-x11 components/lumen-wm/tests/contract/run.sh /usr
+      - name: RPM (dist/fedora)
+        if: matrix.distro == 'fedora'
+        run: |
+          dnf -y install rpm-build dnf-plugins-core
+          dist/fedora/tarball.sh ~/rpmbuild/SOURCES
+          dnf -y builddep dist/fedora/lumen-wm.spec
+          rpmbuild -bb dist/fedora/lumen-wm.spec
+          ls ~/rpmbuild/RPMS/*/
+      - name: Package for pacman (dist/arch)
+        if: matrix.distro == 'arch'
+        run: |
+          # makepkg builds as a user
+          useradd -m builder
+          cp -r dist/arch /tmp/pkg
+          . /tmp/pkg/PKGBUILD
+          pacman -S --needed --noconfirm "${depends[@]}" "${makedepends[@]}"
+          chown -R builder /tmp/pkg
+          su builder -c 'cd /tmp/pkg && makepkg --noconfirm'
+          ls /tmp/pkg/*.pkg.tar.*
+      - name: lumen-files' AUR builds (tests/files/aur_arch.sh)
+        if: matrix.distro == 'arch'
+        run: components/lumen-files/tests/files/aur_arch.sh /usr builder

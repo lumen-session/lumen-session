@@ -118,6 +118,34 @@ it** (R) to `Videos/Screencasts`, with or without microphone and desktop sound (
 - **Openbox compatible**: installs `lumen-wm` with an `openbox` command and reads `~/.config/openbox` when there is no
   `~/.config/lumen`. The shelf is off by default, so Lumen starts out as plain Openbox.
 
+## Repositories
+
+Each part of Lumen is a repository of its own; this one assembles them.
+
+| Repository | What it is |
+| --- | --- |
+| [`lumen-wm`](https://github.com/lumen-session/lumen-wm) | Window manager: shelf, snap layouts, tray, menus |
+| [`lumen-common`](https://github.com/lumen-session/lumen-common) | theme, settings store, system, config, distro, text I/O |
+| [`lumen-themes`](https://github.com/lumen-session/lumen-themes) | The window themes of Lumen |
+| [`lumen-compositor`](https://github.com/lumen-session/lumen-compositor) | picom with Lumen's changes (dust, curtain, damage) |
+| [`lumen-smoothmouse`](https://github.com/lumen-session/lumen-smoothmouse) | steadies the mouse pointer (a system service) |
+| [`lumen-settings`](https://github.com/lumen-session/lumen-settings) | one window for the look, screens, shortcuts, devices and startup |
+| [`lumen-settingsd`](https://github.com/lumen-session/lumen-settingsd) | applies the look of GTK programs, the keyboard and the pointers |
+| [`lumen-power`](https://github.com/lumen-session/lumen-power) | screen blanking, suspend, the power button and low battery |
+| [`lumen-notify`](https://github.com/lumen-session/lumen-notify) | the notification daemon |
+| [`lumen-start`](https://github.com/lumen-session/lumen-start) | the start menu |
+| [`lumen-wallpaper`](https://github.com/lumen-session/lumen-wallpaper) | sets the wallpaper |
+| [`lumen-setup`](https://github.com/lumen-session/lumen-setup) | the first setup of a user's session |
+| [`lumen-files`](https://github.com/lumen-session/lumen-files) | Lumen's file manager, with its thumbnailer |
+| [`lumen-terminal`](https://github.com/lumen-session/lumen-terminal) | the terminal |
+| [`lumen-edit`](https://github.com/lumen-session/lumen-edit) | the text editor |
+| [`lumen-notes`](https://github.com/lumen-session/lumen-notes) | Markdown read and edited as formatted text |
+| [`lumen-shot`](https://github.com/lumen-session/lumen-shot) | screenshots and screen recordings |
+| [`lumen-tasks`](https://github.com/lumen-session/lumen-tasks) | the task manager |
+
+`./fetch.sh && ./build.sh PREFIX && ./test.sh PREFIX` gets, builds and tests them all; each takes the names
+of the ones you want.
+
 ## Install
 
 Lumen builds on any Linux with X11 (and wlroots 0.17 for Wayland). `tools/install-deps` installs what it needs with
@@ -125,10 +153,10 @@ your distribution's own package manager: Debian, Ubuntu and Mint (`apt`), Fedora
 (`zypper`), Arch, Manjaro and EndeavourOS (`pacman`). CI builds and tests it on Debian/Ubuntu, Fedora, Arch and openSUSE.
 
 ```sh
-git clone https://github.com/madkoding/lumen-wm && cd lumen-wm
+git clone https://github.com/lumen-session/lumen-session && cd lumen-session
 tools/install-deps build
-meson setup build --prefix=/usr --sysconfdir=/etc
-meson compile -C build && sudo meson install -C build
+./fetch.sh
+MESON_ARGS=--sysconfdir=/etc ./build.sh /usr     # as root, or with DESTDIR=
 ```
 
 Or let an AI agent do it: [two prompts to copy and paste](docs/install-with-ai.md), one for only the dock and one for
@@ -137,9 +165,9 @@ the full suite.
 <details>
 <summary>As a package: Arch, Fedora, Debian</summary>
 
-- **Arch** (and Manjaro, EndeavourOS…): `cd dist/arch && makepkg -si` builds `lumen-wm-git` from this repository.
+- **Arch** (and Manjaro, EndeavourOS…): `cd dist/arch && makepkg -si` builds `lumen-wm-git` from the repositories of lumen-session.
 - **Fedora** (and RHEL, Rocky, Alma…): the steps are at the top of [`dist/fedora/lumen-wm.spec`](dist/fedora/lumen-wm.spec)
-  (`git archive`, `dnf builddep`, `rpmbuild -bb`).
+  (`dist/fedora/tarball.sh`, `dnf builddep`, `rpmbuild -bb`).
 - **Debian and Ubuntu**: `dpkg-buildpackage` with [`debian/`](debian/).
 </details>
 
@@ -203,12 +231,12 @@ By hand: set `<shelf><enabled>yes</enabled></shelf>` in `~/.config/lumen/rc.xml`
 - [Install with an AI agent](docs/install-with-ai.md): prompts to paste for only the dock or the full suite.
 - [Configuration](docs/configuration.md): themes, pins, fonts and icons, menus, wifi, volume, power, music, weather,
   troubleshooting and every shelf option.
-- [Shelf internals](doc/shelf.md), [screenshots for r/unixporn](doc/screenshots.md), [backends](docs/design/backends.md)
-  and the [roadmap](docs/design/roadmap.md).
-- Development: the contract tests in [`tests/contract`](tests/contract) check the same behaviour on X11 (`run.sh`) and
-  Wayland (`run-wayland.sh`); [`tools/shelf-themes.sh`](tools/shelf-themes.sh) shoots every theme and checks contrast, and
+- [Shelf internals](https://github.com/lumen-session/lumen-wm/blob/main/doc/shelf.md), [screenshots for r/unixporn](https://github.com/lumen-session/lumen-wm/blob/main/doc/screenshots.md), [backends](https://github.com/lumen-session/lumen-wm/blob/main/docs/design/backends.md)
+  and the [roadmap](https://github.com/lumen-session/lumen-wm/blob/main/docs/design/roadmap.md).
+- Development: the contract tests in [`tests/contract`](https://github.com/lumen-session/lumen-wm/tree/main/tests/contract) check the same behaviour on X11 (`run.sh`) and
+  Wayland (`run-wayland.sh`); [`tools/shelf-themes.sh`](https://github.com/lumen-session/lumen-wm/blob/main/tools/shelf-themes.sh) shoots every theme and checks contrast, and
   [`tools/readme-shots.sh`](tools/readme-shots.sh) takes the pictures above on a made-up desktop. Building from git:
-  [`README.GIT`](README.GIT).
+  [`README.GIT`](https://github.com/lumen-session/lumen-wm/blob/main/README.GIT).
 - [Kitties](https://github.com/madkoding/kitties) ships Lumen with the shelf already set up.
 
 ## Design

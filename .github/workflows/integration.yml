@@ -1,0 +1,47 @@
+# All of Lumen together: the whole build and every repository's tests, the
+# Wayland contract cases, the bundled themes and a sanitized build.
+name: integration
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+jobs:
+  all:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Dependencies
+        run: |
+          tools/install-deps -y build desktop tests
+          sudo apt-get install -y --no-install-recommends locales gir1.2-vte-2.91 gir1.2-gtksource-4 \
+            x11-utils xclip desktop-file-utils mpv playerctl
+          sudo locale-gen es_ES.UTF-8
+      - name: Build
+        run: ./fetch.sh && ./build.sh "$HOME/prefix"
+      - name: Tests
+        run: ./test.sh "$HOME/prefix"
+      - name: Contract tests on Wayland
+        run: CONTRACT=$PWD/build/lumen-wm/contract-wayland components/lumen-wm/tests/contract/run-wayland.sh "$HOME/prefix"
+      - name: Every theme
+        run: COMPOSITOR=1 components/lumen-wm/tools/shelf-themes.sh "$HOME/prefix" "$RUNNER_TEMP/shelf-themes.png"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: shelf-themes
+          path: ${{ runner.temp }}/shelf-themes*.png
+  sanitize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    env:
+      ASAN_OPTIONS: detect_leaks=0:abort_on_error=0:halt_on_error=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=0
+    steps:
+      - uses: actions/checkout@v5
+      - run: tools/install-deps -y build tests
+      - run: ./fetch.sh lumen-wm && MESON_ARGS="-Db_sanitize=address,undefined -Db_lundef=false -Dbuildtype=debug" ./build.sh "$HOME/prefix" lumen-wm
+      - run: CONTRACT=$PWD/build/lumen-wm/contract-x11 components/lumen-wm/tests/contract/run.sh "$HOME/prefix"

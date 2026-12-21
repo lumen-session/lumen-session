@@ -3,14 +3,24 @@
 
 #export DH_VERBOSE=1
 
+# run ./fetch.sh first: components/ has the sources
 %:
-	dh $@ --buildsystem=meson
+	dh $@
 
 override_dh_auto_configure:
-	dh_auto_configure -- --sysconfdir=/etc
+
+override_dh_auto_build:
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	DESTDIR=$(CURDIR)/debian/lumen-wm LUMEN_BUILD=$(CURDIR)/build MESON_ARGS="--sysconfdir=/etc" ./build.sh /usr
+
+override_dh_auto_clean:
+	rm -rf build
 
 override_dh_installchangelogs:
-	dh_installchangelogs CHANGELOG
+	dh_installchangelogs components/lumen-wm/CHANGELOG
 
 # the libraries are private to Lumen
 override_dh_makeshlibs:
