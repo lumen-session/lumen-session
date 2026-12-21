@@ -25,12 +25,20 @@ jobs:
           sudo apt-get install -y --no-install-recommends locales gir1.2-vte-2.91 gir1.2-gtksource-4 \
             x11-utils xclip desktop-file-utils mpv playerctl
           sudo locale-gen es_ES.UTF-8
+          # tests/mark puts a window on another host name with bwrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Build
         run: |
           ./fetch.sh ${{ inputs.component }}
           ./build.sh "$HOME/prefix" ${{ inputs.component }}
       - name: Tests
         run: ./test.sh "$HOME/prefix" ${{ inputs.component }}
+      # makes test mice through uinput, as root: only on a throwaway runner
+      - name: The pointer's stabilizer, on real input devices
+        if: inputs.component == 'lumen-smoothmouse'
+        run: |
+          sudo modprobe uinput
+          sudo components/lumen-smoothmouse/tests/smoothmouse/run.sh "$HOME/prefix"
       - name: Ruff
         run: |
           dir=$RUNNER_TEMP/py; mkdir -p "$dir"
