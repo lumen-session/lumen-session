@@ -18,7 +18,7 @@ echo
 echo "Building deb for lumen-wm-$VERSION-0$APPEND"
 echo
 
-TIME="$(date '+%a, %d %B %Y %T %z')"
+TIME="$(LC_ALL=C date -R)"
 
 IN=debian/changelog.in
 OUT=debian/changelog
