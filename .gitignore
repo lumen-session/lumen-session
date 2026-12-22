@@ -1,2 +1,9 @@
 build/
 components/
+# written by makedeb and dh
+debian/changelog
+debian/files
+debian/*.substvars
+debian/*.debhelper*
+debian/.debhelper/
+debian/lumen-wm/

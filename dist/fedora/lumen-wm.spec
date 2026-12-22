@@ -9,7 +9,8 @@ Name:           lumen-wm
 Version:        3.7
 Release:        1%{?dist}
 Summary:        A light, fast window manager with a floating shelf and colour themes
-License:        GPL-2.0-or-later
+# lumen-compositor is picom: MPL-2.0 and MIT, with one BSD-3-Clause file
+License:        GPL-2.0-or-later AND MPL-2.0 AND MIT AND BSD-3-Clause
 URL:            https://github.com/lumen-session
 Source0:        %{name}-%{version}.tar.gz
 
@@ -33,7 +34,9 @@ BuildRequires:  systemd-rpm-macros
 
 Requires:       python3 python3-gobject python3-cairo gtk3
 Recommends:     xdotool xinput xset setxkbmap xrandr upower papirus-icon-theme vte291 gtksourceview4 xclip
-Suggests:       picom nitrogen ffmpeg-free
+Recommends:     ffmpeg-free playerctl NetworkManager wireplumber libnotify bubblewrap
+Suggests:       picom nitrogen
+%{?systemd_requires}
 Provides:       openbox = %{version}-%{release}
 Conflicts:      openbox
 
@@ -53,8 +56,22 @@ MESON_ARGS="--sysconfdir=%{_sysconfdir} --libdir=%{_libdir} --libexecdir=%{_libe
   --buildtype=plain --wrap-mode=nodownload" ./build.sh %{_prefix}
 %find_lang %{name} --all-name
 meson test -C build/lumen-wm --print-errorlogs
+# the compositor's licences, under names of their own
+cp components/lumen-compositor/LICENSES/MIT LICENSE.lumen-compositor.MIT
+cp components/lumen-compositor/LICENSES/MPL-2.0 LICENSE.lumen-compositor.MPL-2.0
+
+# the steady pointer stays off until it is turned on
+%post
+%systemd_post lumen-smoothmouse.service
+
+%preun
+%systemd_preun lumen-smoothmouse.service
+
+%postun
+%systemd_postun_with_restart lumen-smoothmouse.service
+
 %files -f %{name}.lang
-%license COPYING
+%license COPYING LICENSE.lumen-compositor.MIT LICENSE.lumen-compositor.MPL-2.0
 %{_bindir}/*
 %{_libdir}/*.so*
 %{_libdir}/pkgconfig/*.pc
