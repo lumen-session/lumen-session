@@ -171,7 +171,8 @@ KDE, Qt, Electron and libappindicator speak; old applications that only know the
 
 Click the wifi icon, or the wired network's, to see the networks around, join one and see the speed and the address of
 what is connected. The password of a new network is typed right there; it goes to NetworkManager and never passes by a
-command line. While it connects, another click gives up, and when it fails the row says why. The switch turns the wifi
+command line. While it connects, another click gives up, and when it fails the row says why. A saved one
+that failed asks for its password: with nothing typed it tries the one it has. The switch turns the wifi
 on and off. Networks that need more than a password, hidden ones, and forgetting one are for `nm-connection-editor`,
 which the panel opens when it is installed.
 
