@@ -154,7 +154,7 @@ smoothly.
 Each extra is a small section inside `<shelf>`. They use common tools (`nmcli`, `wpctl`, `playerctl`), so
 install those first.
 
-**Wifi, volume and battery work out of the box.** With the shelf on, Lumen shows the wifi signal (`nmcli`), the
+**Wifi, volume and battery work out of the box.** With the shelf on, Lumen shows the wifi signal (NetworkManager), the
 volume (from the sound server, PipeWire or PulseAudio) and the battery charge as percentages under their icons, without any of the sections
 below. Add a section only to use other commands; `<battery>no</battery>` hides the battery. A machine with no
 wireless card shows no wifi icon, unless `<network>` gives a `<list>`.
@@ -167,10 +167,17 @@ opens the application, right click its menu. Lumen shows the ones that use the S
 KDE, Qt, Electron and libappindicator speak; old applications that only know the XEmbed tray need a separate one, such as
 `stalonetray`. `<tray>no</tray>` turns it off, for instance to use another panel's.
 
-### Wifi
+### Network and Bluetooth
 
-Click the wifi icon to see nearby networks and connect to one. The default is the `<list>` and `<connect>`
-below; add `<secured>` and `<password>` to join networks with a password.
+Click the wifi icon, or the wired network's, to see the networks around, join one and see the speed and the address of
+what is connected. The password of a new network is typed right there; it goes to NetworkManager and never passes by a
+command line. While it connects, another click gives up, and when it fails the row says why. A saved one
+that failed asks for its password: with nothing typed it tries the one it has. The switch turns the wifi
+on and off. Networks that need more than a password, hidden ones, and forgetting one are for `nm-connection-editor`,
+which the panel opens when it is installed.
+
+Without NetworkManager the panel only informs, and touches nothing. A `<network>` section replaces the wifi with
+commands of yours and a plain menu; `<secured>` and `<password>` are for networks with a password:
 
 ```xml
 <network>
@@ -181,8 +188,13 @@ below; add `<secured>` and `<password>` to join networks with a password.
 </network>
 ```
 
-For networks with a password, it asks you for it in a small window. The password is passed to `nmcli` on its
-command line, so other users of the machine could see it while it connects.
+With that one the password is on `nmcli`'s command line, so other users of the machine could see it while it connects.
+
+The Bluetooth icon shows on a machine with an adapter (it needs BlueZ and no other program). Click it to switch it on and
+off, connect or disconnect a device, and look for new ones; the codes to pair them are confirmed or typed in the same
+panel. Forgetting a device is in Lumen Settings. `<bluetooth>no</bluetooth>` hides it. If Blueman runs too, its icon
+stays among the applications'; it can be stopped from starting with a copy of its file in `~/.config/autostart` that
+says `Hidden=true`.
 
 ### Volume
 
