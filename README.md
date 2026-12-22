@@ -159,6 +159,9 @@ tools/install-deps build
 MESON_ARGS=--sysconfdir=/etc ./build.sh /usr     # as root, or with DESTDIR=
 ```
 
+To upgrade, `git pull` and run the last two again: `fetch.sh` brings the clones in `components/` up to date (it only
+moves them forward, and leaves one with changes of its own as it is).
+
 Or let an AI agent do it: [two prompts to copy and paste](docs/install-with-ai.md), one for only the dock and one for
 the full suite.
 
@@ -168,27 +171,16 @@ the full suite.
 - **Arch** (and Manjaro, EndeavourOS…): `cd dist/arch && makepkg -si` builds `lumen-wm-git` from the repositories of lumen-session.
 - **Fedora** (and RHEL, Rocky, Alma…): the steps are at the top of [`dist/fedora/lumen-wm.spec`](dist/fedora/lumen-wm.spec)
   (`dist/fedora/tarball.sh`, `dnf builddep`, `rpmbuild -bb`).
-- **Debian and Ubuntu**: `dpkg-buildpackage` with [`debian/`](debian/).
+- **Debian and Ubuntu**: `tools/install-deps build`, `sudo apt-get install debhelper fakeroot`, `./fetch.sh`, then
+  `./makedeb debian` (or `./makedeb ubuntu`) with [`debian/`](debian/). The `.deb` is left in the directory above.
+  `makedeb` writes `debian/changelog`, so `dpkg-buildpackage` alone does not work in a fresh clone.
 </details>
 
 <details>
 <summary>The packages by hand</summary>
 
-`tools/install-deps` lists them for each distribution. On Fedora and openSUSE, the build's are meson's pkg-config names,
-as `sudo dnf install 'pkgconfig(x11)' 'pkgconfig(pangocairo)' …`. On Debian and Ubuntu:
-
-```sh
-sudo apt-get install build-essential meson ninja-build pkg-config gettext \
-  libglib2.0-dev libxml2-dev libpango1.0-dev libcairo2-dev libx11-dev libxft-dev \
-  libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libsm-dev librsvg2-dev libimlib2-dev
-```
-
-On Arch:
-
-```sh
-sudo pacman -Syu --needed base-devel meson ninja gettext glib2 libxml2 pango cairo libx11 libxext \
-  libxrandr libxinerama libxcursor libxkbcommon imlib2 librsvg libsm libice libxtst
-```
+The names for each distribution are in [`tools/install-deps`](tools/install-deps): the `build`, `desktop` and `tests`
+lists of its family, `wayland` for the Wayland backend and `services` for NetworkManager and WirePlumber.
 </details>
 
 <details>
@@ -252,6 +244,9 @@ Free software under the GNU General Public License, version 2 or (at your option
 [`COPYING`](COPYING). Lumen is based on Openbox, Copyright (C) 2004 Mikael Magnusson and (C) 2002 Dana Jansens, and all
 the contributors in [`AUTHORS`](AUTHORS); it keeps their notices, and its own changes, the shelf included, are released
 under the same licence. Upstream: <http://openbox.org>.
+
+[`lumen-compositor`](https://github.com/lumen-session/lumen-compositor) is picom and keeps picom's licences, MPL-2.0 and
+MIT (one file is BSD-3-Clause): see its [`LICENSES`](https://github.com/lumen-session/lumen-compositor/tree/main/LICENSES).
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
 warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

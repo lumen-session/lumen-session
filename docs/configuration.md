@@ -4,7 +4,7 @@ Everything lives in `~/.config/lumen/rc.xml` (Lumen falls back to `~/.config/ope
 have one, copy `/etc/xdg/openbox/rc.xml`. The shelf options go inside `<shelf>`; after a change, run
 `lumen-wm --reconfigure`. The same file works on X11 and on Wayland.
 
-How the shelf is built (sizes, islands, drawing without a compositor) is in [`doc/shelf.md`](../doc/shelf.md).
+How the shelf is built (sizes, islands, drawing without a compositor) is in [`doc/shelf.md`](https://github.com/lumen-session/lumen-wm/blob/main/doc/shelf.md).
 
 ## The settings window
 
@@ -276,7 +276,7 @@ colours of your theme. Each call opens or closes it. It is for X11, and needs `p
 ```
 
 Run `lumen-start --daemon &` from your autostart so that it opens at once. With `xcape` a tap on the Super key opens
-it too: see the [example](../desktop/examples/autostart). The right button on an application pins it to Home.
+it too: see the [example](https://github.com/lumen-session/lumen-setup/blob/main/src/examples/autostart). The right button on an application pins it to Home.
 
 ### Notifications
 
@@ -292,7 +292,7 @@ them one by one or all at once. A click on a notification, on its card or in the
 
 Run `lumen-notify &` from your autostart, and no other notification daemon. If one is installed, D-Bus may
 start it for a notification sent before `lumen-notify` runs: copy the
-[service file](../desktop/examples/org.freedesktop.Notifications.service) to `~/.local/share/dbus-1/services/`. `lumen-notify --dnd toggle` switches "do
+[service file](https://github.com/lumen-session/lumen-setup/blob/main/src/examples/org.freedesktop.Notifications.service) to `~/.local/share/dbus-1/services/`. `lumen-notify --dnd toggle` switches "do
 not disturb", when only critical ones show. The list keeps the last 50 until you log out; volume and brightness ones
 are not kept. HTML from web apps is shown as text, with a
 thumbnail for a picture that is a local file or comes inside the
@@ -307,7 +307,7 @@ Reading a link tells its site that someone opened it, as a chat's preview does.
 ### Files
 
 `lumen-files` is a file manager in the colours of your theme: an icon sidebar, the files on a ground that is translucent with picom (which needs
-its blur rule, as in the [example](../desktop/examples/picom.conf)), a grid or a list grouped by kind, date or size,
+its blur rule, as in the [example](https://github.com/lumen-session/lumen-setup/blob/main/src/examples/picom.conf)), a grid or a list grouped by kind, date or size,
 a preview on the space bar, search as you type and undo, with Nautilus's keys (but with a window for each folder instead
 of tabs). It needs `python3-gi` and
 `gir1.2-gtk-3.0`; `tumbler` for thumbnails, `mpv` for videos and `7z` for archives are optional.
@@ -367,11 +367,11 @@ in again.
 `lumen-wallpaper photo.jpg` shows a picture on every monitor, and with `--here` only on the one with the pointer. It
 is for X11 and needs `nitrogen`, `xrandr` and, for `--here`, `xdotool`; `nitrogen --restore &` in your autostart
 brings it back. Thunar's own "Set as wallpaper" only works in XFCE and GNOME: the
-[example actions](../desktop/examples/uca.xml) add Lumen's to its menu.
+[example actions](https://github.com/lumen-session/lumen-setup/blob/main/src/examples/uca.xml) add Lumen's to its menu.
 
 ### Shadows, round corners, blur and animations
 
-They are the compositor's on X11: there is a [configuration for picom](../desktop/examples/picom.conf) that also
+They are the compositor's on X11: there is a [configuration for picom](https://github.com/lumen-session/lumen-setup/blob/main/src/examples/picom.conf) that also
 animates opening, closing, minimising and maximising windows, and leaves out full-screen windows, games and VR. It
 needs `lumen-compositor` or picom 12. With it, set `<animateIconify>no</animateIconify>` inside `<theme>`, or
 minimising is animated twice. These examples are installed in `share/doc/lumen-wm/examples`.
@@ -386,7 +386,7 @@ picom's build dependencies). It reads the same `~/.config/picom/picom.conf`, and
 
 On NVIDIA with monitors of different refresh rates it keeps pace with the fastest; add
 `nvidia-settings -a AllowFlipping=0` to the autostart too, or the driver flips them all at the first one's pace. What
-changed from picom is in [`subprojects/picom/LUMEN.md`](../subprojects/picom/LUMEN.md).
+changed from picom is in [`LUMEN.md` of lumen-compositor](https://github.com/lumen-session/lumen-compositor/blob/main/LUMEN.md).
 
 ### A steady pointer
 
