@@ -13,7 +13,7 @@ url='https://github.com/lumen-session'
 # lumen-compositor is picom: MPL-2.0 and MIT, with one BSD-3-Clause file
 license=(GPL-2.0-or-later MPL-2.0 MIT BSD-3-Clause)
 depends=(startup-notification glib2 libxml2 pango cairo libx11 libxext libxrandr libxinerama libxcursor libxau libxkbcommon imlib2
-         librsvg libsm libice libxtst
+         librsvg libsm libice libxtst libpulse
          # lumen-compositor
          libev libconfig libepoxy pcre2 dbus libdrm pixman libxcb xcb-util xcb-util-image xcb-util-renderutil
          # the desktop programs (lumen-settings, lumen-files…)

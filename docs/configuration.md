@@ -155,7 +155,7 @@ Each extra is a small section inside `<shelf>`. They use common tools (`nmcli`, 
 install those first.
 
 **Wifi, volume and battery work out of the box.** With the shelf on, Lumen shows the wifi signal (`nmcli`), the
-volume (`wpctl`, PipeWire; `pactl` when there is no `wpctl`) and the battery charge as percentages under their icons, without any of the sections
+volume (from the sound server, PipeWire or PulseAudio) and the battery charge as percentages under their icons, without any of the sections
 below. Add a section only to use other commands; `<battery>no</battery>` hides the battery. A machine with no
 wireless card shows no wifi icon, unless `<network>` gives a `<list>`.
 
@@ -186,8 +186,13 @@ command line, so other users of the machine could see it while it connects.
 
 ### Volume
 
-Click for a menu, scroll to change the volume, middle click to mute. The default reads the level with
-`wpctl get-volume`; this example uses `pamixer` instead.
+The volume follows the sound server at once, whoever changes it: a copy of the icon grows out of it when it goes up, and
+falls into it when it goes down. Scroll to change it (5 % a step, up to 100 %), middle click to mute. A click opens a panel
+that stays open while you adjust: for the output and for the microphone, a slider, a button that mutes and the devices,
+where a click chooses the default one. Escape or a click outside closes it.
+
+A `<volume>` section replaces all that with commands of yours and a plain menu; this example uses `pamixer`. Without a
+sound server, or in a Lumen built without libpulse, the default is `wpctl` (or `pactl`) and the same menu.
 
 ```xml
 <volume>
