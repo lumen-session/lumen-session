@@ -11,6 +11,11 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      # the runner's network and sound are not to be taken over
+      LUMEN_NO_SERVICES: 1
+      # the component under test is what was checked out: fetch.sh leaves it
+      LUMEN_NO_UPDATE: 1
     steps:
       - uses: actions/checkout@v5
         with:
@@ -33,6 +38,19 @@ jobs:
           ./build.sh "$HOME/prefix" ${{ inputs.component }}
       - name: Tests
         run: ./test.sh "$HOME/prefix" ${{ inputs.component }}
+        env:
+          # tests fail, instead of skipping, without these
+          LUMEN_TEST_REQUIRE: ffmpeg
+      - name: Contract tests on Wayland
+        if: inputs.component == 'lumen-wm' && (success() || failure())
+        run: CONTRACT=$PWD/build/lumen-wm/contract-wayland components/lumen-wm/tests/contract/run-wayland.sh "$HOME/prefix"
+      # the shelf's text and marks read on every theme, whichever of the two changed
+      - name: Every theme
+        if: (inputs.component == 'lumen-wm' || inputs.component == 'lumen-themes') && (success() || failure())
+        run: |
+          ./fetch.sh lumen-wm
+          [ -x "$HOME/prefix/bin/lumen-wm" ] || ./build.sh "$HOME/prefix" lumen-wm
+          COMPOSITOR=1 components/lumen-wm/tools/shelf-themes.sh "$HOME/prefix" "$RUNNER_TEMP/shelf-themes.png"
       # makes test mice through uinput, as root: only on a throwaway runner
       - name: The pointer's stabilizer, on real input devices
         if: inputs.component == 'lumen-smoothmouse'
@@ -47,3 +65,40 @@ jobs:
             sed -E "s/@([A-Za-z_]+)@/'\1'/g" "$f" > "$dir/$(basename "$f" .in | tr - _)"
           done
           pipx run ruff==0.8.6 check --select E9,F,B904 --output-format github "$dir"
+  # The C programs again, with AddressSanitizer and UBSan on the component under test
+  sanitize:
+    if: contains(fromJSON('["lumen-wm", "lumen-compositor", "lumen-smoothmouse"]'), inputs.component)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LUMEN_NO_UPDATE: 1
+      ASAN_OPTIONS: detect_leaks=0:abort_on_error=0:halt_on_error=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=0
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: lumen-session/lumen-session
+      - uses: actions/checkout@v5
+        with:
+          path: components/${{ inputs.component }}
+          fetch-depth: 0
+      - name: Dependencies
+        run: tools/install-deps -y build tests
+      - name: Build, the component with the sanitizers
+        env:
+          COMPONENT: ${{ inputs.component }}
+        run: |
+          ./fetch.sh "$COMPONENT"
+          ./build.sh "$HOME/prefix" "$COMPONENT"
+          meson configure "build/$COMPONENT" -Db_sanitize=address,undefined -Db_lundef=false -Dbuildtype=debug
+          meson install -C "build/$COMPONENT"
+      - name: Contract tests on X11
+        if: inputs.component == 'lumen-wm'
+        run: CONTRACT=$PWD/build/lumen-wm/contract-x11 components/lumen-wm/tests/contract/run.sh "$HOME/prefix"
+      - name: The compositor's tests
+        if: inputs.component == 'lumen-compositor'
+        run: ./test.sh "$HOME/prefix" lumen-compositor
+      # not tests/run.sh: the unit tests open no device
+      - name: The pointer's unit tests
+        if: inputs.component == 'lumen-smoothmouse'
+        run: meson test -C build/lumen-smoothmouse --print-errorlogs
