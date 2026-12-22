@@ -12,6 +12,9 @@ jobs:
   all:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      # the runner's network and sound are not to be taken over
+      LUMEN_NO_SERVICES: 1
     steps:
       - uses: actions/checkout@v5
       - name: Dependencies
@@ -26,6 +29,9 @@ jobs:
         run: ./fetch.sh && ./build.sh "$HOME/prefix"
       - name: Tests
         run: ./test.sh "$HOME/prefix"
+        env:
+          # tests fail, instead of skipping, without these
+          LUMEN_TEST_REQUIRE: ffmpeg
       - name: Contract tests on Wayland
         if: success() || failure()
         run: CONTRACT=$PWD/build/lumen-wm/contract-wayland components/lumen-wm/tests/contract/run-wayland.sh "$HOME/prefix"
@@ -40,7 +46,6 @@ jobs:
   sanitize:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    continue-on-error: true
     env:
       ASAN_OPTIONS: detect_leaks=0:abort_on_error=0:halt_on_error=1
       UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=0
