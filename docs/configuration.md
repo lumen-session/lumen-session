@@ -196,6 +196,21 @@ panel. Forgetting a device is in Lumen Settings. `<bluetooth>no</bluetooth>` hid
 stays among the applications'; it can be stopped from starting with a copy of its file in `~/.config/autostart` that
 says `Hidden=true`.
 
+### Calendar and alarms
+
+Click the time or the date for the month, with your alarms under it. The arrows, the wheel and the arrow keys go to
+other months; the title comes back to today. Click a day first and *New alarm* is for that day; otherwise it is for the
+next time that it is that hour. Choose days of the week and it rings every week on them. The hour is typed, or set with
+the arrows and the wheel. Click an alarm to change or delete it, and its switch to leave it for another time.
+
+An alarm rings with a notification that waits for your answer, also in *do not disturb*, and a sound that repeats for
+five minutes at most. *Snooze* is for ten minutes. The computer has to be on, not suspended, and your session open:
+those you missed are told of when you come back.
+
+The sound is `alarm-clock-elapsed` of the `sound-theme-freedesktop` package. For another, put it in
+`~/.local/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga`. The alarms are kept in
+`~/.local/share/lumen/alarms.ini`. They aren't shared with Google Calendar or any other.
+
 ### Volume
 
 The volume follows the sound server at once, whoever changes it: a copy of the icon grows out of it when it goes up, and
