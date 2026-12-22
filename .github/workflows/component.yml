@@ -28,7 +28,7 @@ jobs:
         run: |
           tools/install-deps -y build desktop tests
           sudo apt-get install -y --no-install-recommends locales gir1.2-vte-2.91 gir1.2-gtksource-4 \
-            x11-utils xclip desktop-file-utils mpv playerctl
+            x11-utils xclip desktop-file-utils mpv playerctl pulseaudio pulseaudio-utils
           sudo locale-gen es_ES.UTF-8
           # tests/mark puts a window on another host name with bwrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
