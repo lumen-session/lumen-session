@@ -232,8 +232,9 @@ sound server, or in a Lumen built without libpulse, the default is `wpctl` (or `
 
 **Equalizer.** Under the outputs, a switch turns on eight bands, from 60 Hz to 15 kHz, for the default output. Drag a
 band or turn the wheel over it, double click to put it back at 0, or pick Flat, Bass, Voice or Treble. Each output
-keeps its own (`~/.local/share/lumen/equalizer.ini`), and it is heard at once. Raising a band lowers the whole just as
-much as it takes not to distort, so it may sound a little quieter.
+keeps its own (`~/.local/share/lumen/equalizer.ini`), and it is heard at once. Raising a band lowers the whole as
+much, so that it does not distort, and it may sound a little quieter. Music that is already as loud as it can be may
+still do so at its peaks: turn the raised bands down a little.
 
 It needs PipeWire with `pw-cli` and WirePlumber 0.5 or later, and shows for outputs of one or two channels. Off, the
 sound does not pass through it. Other programs may list it as "Lumen equalizer": there is no need to choose it. With a
