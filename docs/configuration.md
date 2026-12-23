@@ -114,12 +114,31 @@ the monitor's shape: halves, 2/3 + 1/3 and a half with two quarters; thirds and 
 (twice as wide as tall); stacked ones on portrait monitors. Each has the whole screen as well, which is an ordinary
 maximise.
 
+Drag it to the left or right side instead, and it takes that half; near the top or bottom of the side, a quarter. On a
+portrait monitor either side gives the upper or the lower half. Where another monitor is beside that side, hold the
+window there for a moment: crossing without stopping only takes it to the other monitor.
+
 ```xml
 <snap>
   <enabled>yes</enabled>  <!-- no: no bar -->
+  <edges>yes</edges>      <!-- no: the sides do nothing -->
   <gap>8</gap>            <!-- kept around maximised and snapped windows; 0 for none -->
 </snap>
 ```
+
+### Bigger buttons, and edges that are easy to grab
+```xml
+<theme>
+  <buttonSize>24</buttonSize>  <!-- pixels, up to 64; 0, as the theme has them. The title bar grows to hold them -->
+</theme>
+<resize>
+  <margin>8</margin>           <!-- pixels around a window, outside its frame, that resize it too; up to 32, 0 for none -->
+</resize>
+```
+
+The space around a button, up to the edges of the title bar, clicks it as well. The margin shows nothing, and is below
+the windows in front: a window that covers it gets its own clicks. Maximised, shaded and fixed size windows have none.
+In Settings the size is in **Appearance**, and the margin and the sides in **Windows**.
 
 ### See an app's windows
 
