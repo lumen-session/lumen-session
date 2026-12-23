@@ -116,7 +116,8 @@ maximise.
 
 Drag it to the left or right side instead, and it takes that half; near the top or bottom of the side, a quarter. On a
 portrait monitor either side gives the upper or the lower half. Where another monitor is beside that side, hold the
-window there for a moment: crossing without stopping only takes it to the other monitor.
+window there for a moment: crossing without stopping only takes it to the other monitor. The sides are no longer the
+way to take a window to the next desktop (`<screenEdgeWarpTime>`): `<edges>no</edges>` brings that back.
 
 ```xml
 <snap>
@@ -136,8 +137,9 @@ window there for a moment: crossing without stopping only takes it to the other 
 </resize>
 ```
 
-The space around a button, up to the edges of the title bar, clicks it as well. The margin shows nothing, and is below
-the windows in front: a window that covers it gets its own clicks. Maximised, shaded and fixed size windows have none.
+The space around a button clicks it as well. The margin shows nothing, and is below
+the windows in front: a window that covers it gets its own clicks. Maximised, shaded and fixed size windows, and those
+without a frame, have none.
 In Settings the size is in **Appearance**, and the margin and the sides in **Windows**.
 
 ### See an app's windows
