@@ -293,8 +293,9 @@ Lumen does not need XFCE: its own programs do what XFCE's did.
   `--full`, `--window`, `--delay`; saved in `Pictures/Screenshots` and copied). After a drag (or a click, for the whole
   monitor) `lumen-shot` shows a bar: keep the picture (Enter), copy it (Ctrl+C) or record that part of the screen (R) to
   `Videos/Screencasts`, with the microphone and the desktop's sound or without (remembered in
-  `~/.config/lumen/shot.json`). Running it again while it records stops the recording. Recording needs `ffmpeg` (it
-  uses NVENC when there is an NVIDIA card), the sound `pactl`.
+  `~/.config/lumen/shot.json`). Running it again while it records stops the recording. A click on the notification of
+  either opens its folder with the file selected. Recording needs `ffmpeg` (it uses NVENC when there is an NVIDIA
+  card), the sound `pactl`.
 
 ### Power and battery
 
@@ -445,7 +446,8 @@ picom's build dependencies). It reads the same `~/.config/picom/picom.conf`, and
 - `smooth-move = true;` and `smooth-move-time = 15;` (milliseconds): a dragged window glides along evenly, frame after
   frame, a little behind the mouse.
 - `wobbly-windows = true;`, `wobbly-style = "curtain";` (or `"sheet"`) and `wobbly-strength = 1.0;` (0 to 3): dragged
-  windows flow like silk, hanging from their title bar, and settle flat a second after.
+  windows flow like silk, hanging from their title bar, and settle flat a second after. The strength is how much they
+  bend: `0.5` half as much, `2.0` twice. In Lumen Settings: Appearance, Effects.
 
 On NVIDIA with monitors of different refresh rates it keeps pace with the fastest; add
 `nvidia-settings -a AllowFlipping=0` to the autostart too, or the driver flips them all at the first one's pace. What
