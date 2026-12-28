@@ -33,7 +33,8 @@ jobs:
           # tests fail, instead of skipping, without these
           LUMEN_TEST_REQUIRE: ffmpeg
       - name: Contract tests on Wayland
-        if: success() || failure()
+        # built only where wlroots 0.18 is, which this runner lacks
+        if: (success() || failure()) && hashFiles('build/lumen-wm/contract-wayland') != ''
         run: CONTRACT=$PWD/build/lumen-wm/contract-wayland components/lumen-wm/tests/contract/run-wayland.sh "$HOME/prefix"
       - name: Every theme
         if: success() || failure()

@@ -77,7 +77,7 @@ Steps:
    Debian/Ubuntu, Fedora, openSUSE and Arch; on another, set LUMEN_DISTRO to the family it comes from):
    git clone https://github.com/lumen-session/lumen-session ~/src/lumen-session && cd ~/src/lumen-session
    tools/install-deps build
-   (the build uses Wayland only when wlroots 0.17 is found; Arch has no such wlroots, so there it is X11 only).
+   (the build uses Wayland only when wlroots 0.18 is found; without it, it is X11 only).
 3. Build with the default options:
    ./fetch.sh
    In meson's summary, check that lumen-compositor will be built; if it will not, tell me which dependency is

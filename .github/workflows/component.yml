@@ -42,7 +42,9 @@ jobs:
           # tests fail, instead of skipping, without these
           LUMEN_TEST_REQUIRE: ffmpeg
       - name: Contract tests on Wayland
-        if: inputs.component == 'lumen-wm' && (success() || failure())
+        # Ubuntu 24.04 has an older wlroots than the backend asks for: the
+        # wayland job below runs them then
+        if: inputs.component == 'lumen-wm' && (success() || failure()) && hashFiles('build/lumen-wm/contract-wayland') != ''
         run: CONTRACT=$PWD/build/lumen-wm/contract-wayland components/lumen-wm/tests/contract/run-wayland.sh "$HOME/prefix"
       # the shelf's text and marks read on every theme, whichever of the two changed
       - name: Every theme
@@ -65,6 +67,43 @@ jobs:
             sed -E "s/@([A-Za-z_]+)@/'\1'/g" "$f" > "$dir/$(basename "$f" .in | tr - _)"
           done
           pipx run ruff==0.8.6 check --select E9,F,B904 --output-format github "$dir"
+  # The Wayland backend needs wlroots 0.18, which Debian 13 has
+  wayland:
+    if: inputs.component == 'lumen-wm'
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 40
+    env:
+      LUMEN_NO_SERVICES: 1
+      LUMEN_NO_UPDATE: 1
+      WLR_RENDERER_ALLOW_SOFTWARE: 1
+    steps:
+      - name: Git
+        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates sudo
+      - uses: actions/checkout@v5
+        with:
+          repository: lumen-session/lumen-session
+      - uses: actions/checkout@v5
+        with:
+          path: components/${{ inputs.component }}
+          fetch-depth: 0
+      - name: Dependencies
+        run: |
+          tools/install-deps -y build desktop tests
+          apt-get install -y --no-install-recommends locales
+      # as a user of its own: nothing of the desktop is run as root
+      - name: Build and contract tests on Wayland
+        run: |
+          useradd -m tester
+          git config --system --add safe.directory '*'
+          chown -R tester: .
+          su tester -c 'set -e
+            export HOME=/home/tester LANG=C.UTF-8
+            ./fetch.sh lumen-wm
+            ./build.sh "$HOME/prefix" lumen-wm
+            test -x build/lumen-wm/contract-wayland
+            export XDG_RUNTIME_DIR=$(mktemp -d)
+            CONTRACT=$PWD/build/lumen-wm/contract-wayland dbus-run-session -- components/lumen-wm/tests/contract/run-wayland.sh "$HOME/prefix"'
   # The C programs again, with AddressSanitizer and UBSan on the component under test
   sanitize:
     if: contains(fromJSON('["lumen-wm", "lumen-compositor", "lumen-smoothmouse"]'), inputs.component)
