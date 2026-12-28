@@ -6,8 +6,8 @@
 #   tools/install-deps [-y] [build] [desktop] [tests]
 #
 #   build    what builds it, the compositor and the Wayland backend included
-#            (the backend wants wlroots 0.17: Fedora and Debian have it, Arch
-#            does not, and then Lumen is built for X11 alone)
+#            (the backend wants wlroots 0.18, which Debian 13 has; without it
+#            Lumen is built for X11 alone)
 #   desktop  what the desktop in the README's pictures runs: picom, nitrogen,
 #            the icons, GTK for Python…
 #   tests    what tests/*/run.sh run besides Lumen: Xvfb, xdotool, xterm, ffmpeg…
@@ -57,7 +57,7 @@ PC_BUILD="libstartup-notification-1.0 glib-2.0 gio-2.0 libxml-2.0 pango pangocai
   xkbcommon imlib2 librsvg-2.0 sm ice xtst xi libpulse libpulse-mainloop-glib"
 PC_COMPOSITOR="libconfig epoxy libpcre2-8 dbus-1 libdrm pixman-1 x11-xcb xcb xcb-composite xcb-damage xcb-glx
   xcb-image xcb-present xcb-randr xcb-render xcb-renderutil xcb-shape xcb-sync xcb-util xcb-xfixes"
-PC_WAYLAND="wlroots wayland-server wayland-client wayland-protocols wayland-scanner xcb-icccm xcb-ewmh"
+PC_WAYLAND="wlroots-0.18 wayland-server wayland-client wayland-protocols wayland-scanner xcb-icccm xcb-ewmh"
 
 case $family in
 debian)
@@ -68,7 +68,8 @@ debian)
       libx11-xcb-dev libxcb1-dev libxcb-composite0-dev libxcb-damage0-dev libxcb-glx0-dev libxcb-image0-dev
       libxcb-present-dev libxcb-randr0-dev libxcb-render0-dev libxcb-render-util0-dev libxcb-shape0-dev
       libxcb-sync-dev libxcb-util-dev libxcb-xfixes0-dev libxcb-icccm4-dev libxcb-ewmh-dev"
-    wayland="libwlroots-dev libwayland-dev wayland-protocols"
+    build="$build libwayland-dev wayland-protocols"
+    wayland="libwlroots-0.18-dev"
     desktop="picom nitrogen xcape xdotool xinput x11-xserver-utils x11-xkb-utils upower papirus-icon-theme
       python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91 gir1.2-gtksource-4 7zip zstd
       ffmpeg playerctl libnotify-bin bubblewrap"
@@ -109,7 +110,7 @@ arch)
     build="base-devel meson ninja pkgconf gettext cmake glib2 libxml2 pango cairo libx11 libxext libxrandr
       libxinerama libxcursor libxau libxkbcommon startup-notification imlib2 librsvg libsm libice libxtst libxi libpulse libev libconfig libepoxy
       pcre2 uthash dbus libdrm pixman libxcb xcb-util xcb-util-image xcb-util-renderutil xcb-util-wm"
-    # no wlroots 0.17 in Arch's repositories: Lumen is built for X11 alone
+    # wlroots 0.18 is not installed here: Lumen is built for X11 alone
     wayland=
     # nitrogen is in the AUR only
     desktop="picom xcape xdotool xorg-xinput xorg-xset xorg-setxkbmap upower papirus-icon-theme python-gobject
@@ -143,7 +144,7 @@ refresh
 pm_install $pkgs
 case $want in
     *build*)
-        # the Wayland backend is optional: where this wlroots is not 0.17, or missing, the build leaves it out
+        # the Wayland backend is optional: where wlroots 0.18 is missing, the build leaves it out
         if [ -n "$wayland" ]; then
             # shellcheck disable=SC2086
             pm_install $wayland || echo "install-deps: no Wayland backend's packages; Lumen will be built for X11 alone"

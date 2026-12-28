@@ -148,7 +148,7 @@ of the ones you want.
 
 ## Install
 
-Lumen builds on any Linux with X11 (and wlroots 0.17 for Wayland). `tools/install-deps` installs what it needs with
+Lumen builds on any Linux with X11 (and wlroots 0.18 for Wayland). `tools/install-deps` installs what it needs with
 your distribution's own package manager: Debian, Ubuntu and Mint (`apt`), Fedora and RHEL (`dnf`), openSUSE
 (`zypper`), Arch, Manjaro and EndeavourOS (`pacman`). CI builds and tests it on Debian/Ubuntu, Fedora, Arch and openSUSE.
 
@@ -186,9 +186,9 @@ lists of its family, `wayland` for the Wayland backend and `services` for Networ
 <details>
 <summary>Wayland</summary>
 
-The build includes the Wayland backend when wlroots 0.17 is found, and skips it otherwise. Debian, Ubuntu 24.04 and
-Fedora 44 (`wlroots0.17-devel`) have it, and `tools/install-deps build` installs it there; Arch's repositories have only newer
-wlroots, so there Lumen is built for X11 alone.
+The build includes the Wayland backend when wlroots 0.18 is found, and skips it otherwise. Debian 13 has it, and
+`tools/install-deps build` installs it there. Where it is missing (Ubuntu 24.04 has an older one), Lumen is built for
+X11 alone.
 </details>
 
 ## First run
