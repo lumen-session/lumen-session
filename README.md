@@ -66,7 +66,7 @@ keyboard and the pointers from the settings; `lumen-power` keeps the screen, sus
 button and warns of a low battery; `lumen-terminal`, `lumen-files`, `lumen-edit`, `lumen-tasks` (task manager) and
 `lumen-shot` (screenshots and screen recordings) are the terminal, file manager, text editor, task manager and screenshot
 tool. `lumen-notes` reads Markdown as formatted text and edits it on that same text, with a toolbar. `lumen-player` plays
-music, with a visualizer over the whole window, and videos.
+music, with a visualizer over the whole window, and videos. `lumen-print` sets up printers and shows their queue.
 [More](docs/configuration.md#the-programs-of-the-session).
 
 ### Themes
@@ -144,6 +144,7 @@ Each part of Lumen is a repository of its own; this one assembles them.
 | [`lumen-shot`](https://github.com/lumen-session/lumen-shot) | screenshots and screen recordings |
 | [`lumen-tasks`](https://github.com/lumen-session/lumen-tasks) | the task manager |
 | [`lumen-player`](https://github.com/lumen-session/lumen-player) | music and videos, with a visualizer |
+| [`lumen-print`](https://github.com/lumen-session/lumen-print) | printers: found, added, set up, and their queue |
 
 `./fetch.sh && ./build.sh PREFIX && ./test.sh PREFIX` gets, builds and tests them all; each takes the names
 of the ones you want.
