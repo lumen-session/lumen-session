@@ -17,3 +17,4 @@ lumen-edit: lumen-common
 lumen-notes: lumen-common
 lumen-shot: lumen-common
 lumen-tasks: lumen-common
+lumen-player: lumen-common
