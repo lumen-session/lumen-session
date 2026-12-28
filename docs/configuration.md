@@ -8,12 +8,16 @@ How the shelf is built (sizes, islands, drawing without a compositor) is in [`do
 
 ## The settings window
 
-`lumen-settings` holds it all in one window, in the theme's colours: appearance, wallpaper, displays,
-windows, desktops, the taskbar, keyboard shortcuts and mouse actions, application rules, keyboard and
-mouse, sound, Bluetooth, power, notifications, **Kitty** (the desktop assistant: whether she lives in the taskbar, her
+`lumen-settings` holds it all in one window, in the theme's colours: appearance, displays and wallpaper, the taskbar,
+**Windows** (with the desktops and the application rules), **Keyboard and mouse** (with the shortcuts and the mouse
+actions), **Applications** (the default ones and those that start with the session), sound, Bluetooth, power,
+notifications, **Kitty** (the desktop assistant: whether she lives in the taskbar, her
 emergency key and the model server she talks to; it edits her `~/.config/kitty/config.toml` and tells a running
-Kitty to read it again), startup programs and default applications, and an
-**Advanced** page with `rc.xml` itself. `lumen-settings taskbar` opens a given page.
+Kitty to read it again), and an **Advanced** page with `rc.xml` itself. What is seldom changed is under **More options**
+on each page, and what is rarer still (resistance, reserved edges, how resizing is drawn) only in `rc.xml`.
+`lumen-settings taskbar` opens a given page: `appearance`, `displays`, `taskbar`, `windows`, `desktops`, `rules`,
+`input`, `shortcuts`, `mouse`, `defaults`, `startup`, `sound`, `bluetooth`, `power`, `notifications`, `kitty`, `work` or
+`advanced`.
 
 Changes apply at once. **Undo changes** puts `rc.xml` back as it was when the window opened, and the
 first change ever keeps a copy in `rc.xml.antes-ajustes`. A page that needs a program you do not have
@@ -22,6 +26,19 @@ says which: it uses `xrandr`, `nitrogen`, `wpctl`, `bluetoothctl`, `xinput` and,
 With more than one monitor, **Displays and wallpaper** can give each its own picture, the same one to all, or
 **one across all**: the picture is fitted to the whole arrangement and each screen gets its part, cut again when
 you move them. The parts are kept in `~/.local/share/lumen-wm/span/`.
+
+**How it changes** there chooses how one wallpaper gives way to the next: as water that bends what is seen through it,
+like the windows' glass (it needs a graphics card with OpenGL ES; without one it opens from the centre), fading, sweeping
+across, from the centre, or at once. It holds for `lumen-wallpaper` too. On X11 it needs a compositor; without one the
+wallpaper changes at once.
+
+The wallpapers you keep can also **take turns**, every so many seconds, minutes or hours, in order or at random:
+`lumen-settingsd` changes them, never while the screen is locked, and `lumen-wallpaper --next` does it at once.
+
+**Free wallpapers** there shows pictures by subject, from the featured pictures of
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Featured_pictures); the ones you choose join your
+wallpapers. Nothing is asked of the network until you open it. Each has a free licence, and its author and licence show
+when the pointer rests on it: most ask you to name the author if you publish the picture.
 
 **Work environment** drives the `work` command where it is installed (work applications run apart from your own
 files): turning it on adds its window rules (`<mark>`, its desktop) and its menu, and sets the hours of its
@@ -289,6 +306,15 @@ Lumen does not need XFCE: its own programs do what XFCE's did.
   code, links, pictures, lists, tasks, quotes, code blocks and separators (Ctrl+B, Ctrl+I, Ctrl+K). It saves plain
   Markdown and keeps the encoding, line ends and mode. It is the default for Markdown; *Default applications* in
   lumen-settings changes that.
+- `lumen-player FILE|FOLDER|PLAYLIST...` (`--enqueue` adds to what plays) plays music and videos with mpv's library. The
+  visualizer fills the window in one of 24 styles (bars, wave, ring, mountains, flames, galaxy, tunnel, fireworks…) or
+  none (V goes to the next, the right button's menu lists them), in the theme's accent or the cover's colours. The window is glass as the shelf is, with its opacity, and its letters, icons and visualizer have the shadow and
+  outline of *Settings, Look*. While music plays the controls go away until the pointer moves.
+  Q the queue, I every tag of the file, L the lyrics (a `.lrc` beside it or those inside), `,` its settings (visualizer,
+  same loudness for all, equalizer); space, arrows, N and P play; F full screen, M a small window; `[` and `]` the speed, S
+  a picture of the video, J and A the subtitles and the audio track. The shelf, the media keys and `playerctl` drive it. It
+  opens where it was left (`~/.local/state/lumen/player.json`). It needs libmpv (`libmpv2`), NumPy and `ffmpeg`; to have it
+  open a kind of file by default, choose it in *Default applications*.
 - `lumen-edit` (a window for each file; keeps encoding, line ends and mode), `lumen-tasks` and `lumen-shot` (`--region`,
   `--full`, `--window`, `--delay`; saved in `Pictures/Screenshots` and copied). After a drag (or a click, for the whole
   monitor) `lumen-shot` shows a bar: keep the picture (Enter), copy it (Ctrl+C) or record that part of the screen (R) to
@@ -377,6 +403,9 @@ of tabs). It needs `python3-gi` and
 `gir1.2-gtk-3.0`; `tumbler` for thumbnails, `mpv` for videos and `7z` for archives are optional.
 
 A new window opens as big as, and where, the last one was left.
+
+The menu of a folder opens a terminal there, or Claude Code if its `claude` command is installed. A drive that can be
+taken out has a button on its icon in the sidebar that ejects it, and says when it can be unplugged.
 
 Dropping a package of the system's own (a `.deb` on Debian and Ubuntu, an `.rpm` on Fedora and openSUSE, a
 `.pkg.tar.zst` on Arch) or an AppImage on `~/Applications` installs it, after asking: the package with `apt-get`, `dnf`,
@@ -535,6 +564,8 @@ nothing else is shared.
   <enabled>yes</enabled>              <!-- off by default -->
   <material>theme</material>          <!-- theme | dark | light -->
   <opacity>100</opacity>              <!-- of the islands, in percent -->
+  <popupEffects>yes</popupEffects>    <!-- Wayland: menus and the shelf's cards are as translucent, with the blur
+                                           and shadow of windows -->
   <previews>yes</previews>            <!-- the pointer on a tile shows its windows -->
   <attention>yes</attention>          <!-- mark the tiles of windows that ask for attention... -->
   <notifications>yes</notifications>  <!-- ...and of applications that send notifications -->

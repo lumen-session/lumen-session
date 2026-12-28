@@ -65,7 +65,8 @@ The session has its own programs where it used to borrow XFCE's: `lumen-settings
 keyboard and the pointers from the settings; `lumen-power` keeps the screen, suspends the computer, takes the power
 button and warns of a low battery; `lumen-terminal`, `lumen-files`, `lumen-edit`, `lumen-tasks` (task manager) and
 `lumen-shot` (screenshots and screen recordings) are the terminal, file manager, text editor, task manager and screenshot
-tool. `lumen-notes` reads Markdown as formatted text and edits it on that same text, with a toolbar.
+tool. `lumen-notes` reads Markdown as formatted text and edits it on that same text, with a toolbar. `lumen-player` plays
+music, with a visualizer over the whole window, and videos.
 [More](docs/configuration.md#the-programs-of-the-session).
 
 ### Themes
@@ -142,6 +143,7 @@ Each part of Lumen is a repository of its own; this one assembles them.
 | [`lumen-notes`](https://github.com/lumen-session/lumen-notes) | Markdown read and edited as formatted text |
 | [`lumen-shot`](https://github.com/lumen-session/lumen-shot) | screenshots and screen recordings |
 | [`lumen-tasks`](https://github.com/lumen-session/lumen-tasks) | the task manager |
+| [`lumen-player`](https://github.com/lumen-session/lumen-player) | music and videos, with a visualizer |
 
 `./fetch.sh && ./build.sh PREFIX && ./test.sh PREFIX` gets, builds and tests them all; each takes the names
 of the ones you want.
